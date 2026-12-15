@@ -8,12 +8,23 @@ create table if not exists public.products (
   note text,
   updated_at timestamptz not null default now()
 );
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
 alter table public.products enable row level security;
+alter table public.admin_users enable row level security;
 drop policy if exists "Public can read products" on public.products;
 create policy "Public can read products" on public.products for select using (true);
-drop policy if exists "Authenticated admins manage products" on public.products;
-create policy "Authenticated admins manage products" on public.products for all to authenticated using (true) with check (true);
+drop policy if exists "Only listed admins manage products" on public.products;
+create policy "Only listed admins manage products" on public.products for all to authenticated
+using (exists (select 1 from public.admin_users a where a.user_id = auth.uid()))
+with check (exists (select 1 from public.admin_users a where a.user_id = auth.uid()));
+drop policy if exists "Admins can read own admin row" on public.admin_users;
+create policy "Admins can read own admin row" on public.admin_users for select to authenticated using (user_id = auth.uid());
 create or replace function public.touch_updated_at() returns trigger language plpgsql as $$
 begin new.updated_at = now(); return new; end; $$;
 drop trigger if exists products_updated_at on public.products;
 create trigger products_updated_at before update on public.products for each row execute function public.touch_updated_at();
+
+-- پس از ساخت کاربر مدیر در Authentication، UUID همان کاربر را در دستور زیر جایگزین و اجرا کنید:
+-- insert into public.admin_users(user_id) values ('UUID-OF-ADMIN-USER');
