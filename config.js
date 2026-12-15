@@ -1,5 +1,5 @@
-// پس از ساخت پروژه Supabase، مقادیر زیر را جایگزین کنید.
+// Supabase project connection settings
 window.STORE_CONFIG = {
-  url: "YOUR_SUPABASE_PROJECT_URL",
-  anonKey: "YOUR_SUPABASE_ANON_KEY"
+  url: "https://mhdubsbanmruzichudxp.supabase.co",
+  anonKey: "sb_publishable__BqfDwIf9PBzK2iZUa_KCg_eptoET1c"
 };
