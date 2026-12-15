@@ -15,7 +15,7 @@
 h1{font-size:23px;margin:0 0 8px}p{font-size:14px;line-height:2;color:var(--muted);margin:0 0 20px}
 .primary{width:100%;border:0;border-radius:14px;background:var(--green);color:white;padding:16px;font:700 16px Tahoma;cursor:pointer}
 .primary:disabled{opacity:.65;cursor:default}.secondary{display:block;margin-top:12px;padding:13px;border:1px solid #dce7df;border-radius:13px;color:var(--green);text-decoration:none;font-size:14px}
-.steps{margin-top:20px;text-align:right;background:#f4f8f4;border-radius:15px;padding:14px 16px;font-size:13px;line-height:2.2;color:#43594d}
+.prereq{margin:16px 0 18px;padding:12px 14px;border:1px solid #f0dfb8;background:#fff9eb;border-radius:13px;text-align:right;font-size:13px;line-height:2;color:#6b5428}.prereq b{color:#8a5c12}.steps{margin-top:20px;text-align:right;background:#f4f8f4;border-radius:15px;padding:14px 16px;font-size:13px;line-height:2.2;color:#43594d}
 .steps b{color:var(--green)}.status{font-size:12px;line-height:1.9;margin-top:14px;color:var(--muted);min-height:24px}
 dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 28px));box-shadow:0 20px 60px #102b2033}dialog::backdrop{background:#0b2119a8}.modal{padding:22px;text-align:right}.modal h2{font-size:18px;margin:0 0 12px}.modal ol{padding-right:22px;font-size:14px;line-height:2.2;color:#40574b}.close{border:0;border-radius:10px;padding:11px 18px;background:var(--green);color:#fff;font:14px Tahoma}
 </style>
@@ -25,6 +25,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 28px));
 <div class="logo">🛒</div>
 <h1>فروشگاه مسجدالمهدی</h1>
 <p>برای دسترسی سریع‌تر، فروشگاه را روی صفحه اصلی گوشی خود نصب کنید.</p>
+<div class="prereq"><b>پیش‌نیاز نصب در گوشی‌های اندرویدی:</b><br>برای نصب فروشگاه، باید مرورگر <b>Google Chrome</b> روی گوشی نصب باشد و این لینک را با Chrome باز کنید. اگر Chrome را ندارید، ابتدا آن را از Google Play نصب کنید.<br><br><b>در آیفون:</b> لینک را با مرورگر Safari باز کنید.</div>
 <button class="primary" id="installButton" type="button">نصب فروشگاه روی گوشی</button>
 <a class="secondary" href="./index.html">ورود به فروشگاه بدون نصب</a>
 <div class="steps" id="steps"><b>پس از نصب چه اتفاقی می‌افتد؟</b><br>آیکون فروشگاه روی صفحه اصلی گوشی قرار می‌گیرد و می‌توانید مانند یک برنامه آن را باز کنید.</div>
@@ -46,6 +47,9 @@ window.addEventListener("appinstalled",()=>{installEvent=null;button.textContent
 if(isStandalone){button.textContent="فروشگاه نصب شده است";button.disabled=true;statusText.textContent="این برنامه هم‌اکنون روی دستگاه شما نصب است."}
 button.addEventListener("click",async()=>{
  if(isStandalone)return;
+ if(!isIOS&&/Android/i.test(navigator.userAgent)&&!(/Chrome\//i.test(navigator.userAgent)&&!/EdgA|OPR\//i.test(navigator.userAgent))){
+  guide("برای نصب، Google Chrome لازم است",'<p>در گوشی اندرویدی، نصب فروشگاه از طریق مرورگر <b>Google Chrome</b> انجام می‌شود.</p><ol><li>برنامه Google Chrome را از Google Play نصب یا به‌روزرسانی کنید.</li><li>همین لینک نصب را در Chrome باز کنید.</li><li>دکمه «نصب فروشگاه روی گوشی» را بزنید.</li></ol>');return;
+ }
  if(isIOS){
   const safari=/Safari/i.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
   if(!safari){guide("ابتدا Safari را باز کنید",'<p>برای نصب در آیفون، این لینک را با مرورگر <b>Safari</b> باز کنید؛ سپس دوباره دکمه نصب را بزنید.</p>');return}
