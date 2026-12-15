@@ -20,6 +20,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 28px));
 <body>
 <header><div class="wrap"><div class="top"><div class="brand"><div class="logo">🛒</div><div><h1>فروشگاه مسجدالمهدی</h1><p>مرتضوی · فهرست قیمت کالاها</p></div></div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><button class="admin" id="installApp" style="background:#e4b85d;color:#173b2d;border:0;font-weight:700">نصب برنامه</button><button class="admin" id="adminOpen">ورود مدیر</button></div></div><div class="hero"><h2>قیمت‌های روز فروشگاه</h2><p>برای مشاهده قیمت و وضعیت موجودی کالاها، دسته‌بندی موردنظر را انتخاب کنید.</p></div></div></header>
 <main class="wrap"><div class="toolbar"><input id="search" class="search" placeholder="جست‌وجوی نام کالا..." aria-label="جست‌وجوی کالا"><button class="refresh" id="refresh">به‌روزرسانی</button></div><div class="categories" id="categories"></div><div class="info"><span id="count"></span><span id="updated">نمایش فهرست قیمت</span></div><div id="items" class="grid"></div><div class="foot">فروشگاه مسجدالمهدی (مرتضوی)</div></main>
+<dialog id="installHelp"><div class="modal"><h3 id="installTitle">راهنمای نصب فروشگاه</h3><div id="installInstructions" class="notice" style="line-height:2.1"></div><div class="rowbtn" style="margin-top:15px"><button class="btn" id="installHelpClose" type="button">متوجه شدم</button></div></div></dialog>
 <dialog id="login"><div class="modal"><h3>ورود مدیر فروشگاه</h3><input class="field" id="email" type="email" placeholder="ایمیل مدیر"><input class="field" id="password" type="password" placeholder="رمز عبور"><p class="notice" id="loginMsg">ورود مدیر پس از اتصال پایگاه داده آنلاین فعال می‌شود.</p><div class="rowbtn"><button class="btn" id="loginBtn">ورود</button><button class="btn secondary" data-close="login">بستن</button></div></div></dialog>
 <dialog id="editor"><div class="modal"><h3>مدیریت کالاها</h3><p class="notice" id="adminMsg">قیمت و وضعیت کالاها را ویرایش کنید.</p><form id="productForm"><input type="hidden" id="productId"><input class="field" id="pName" placeholder="نام کالا" required><select class="field" id="pCategory"><option>ادویه‌جات</option><option>حبوبات</option><option>خشکبار</option><option>غلات</option><option>پروتئین و کنسروها</option><option>سایر موارد</option></select><input class="field" id="pPrice" type="number" min="0" placeholder="قیمت به تومان (خالی = ثبت نشده)">
 <div id="pPriceWords" class="notice" style="margin:-5px 2px 12px;color:#145b45;font-weight:600">مبلغ به حروف: —</div><select class="field" id="pStatus"><option>موجود</option><option>اتمام موجودی</option></select><input class="field" id="pNote" placeholder="یادداشت (اختیاری)"><div class="rowbtn"><button class="btn" type="submit">ذخیره کالا</button><button class="btn secondary" type="button" id="clearForm">پاک‌کردن فرم</button></div></form><hr><div id="adminList"></div><div class="rowbtn"><button class="btn secondary" id="logoutBtn">خروج مدیر</button><button class="btn secondary" data-close="editor">بستن</button></div></div></dialog>
@@ -28,20 +29,41 @@ dialog{border:0;border-radius:18px;padding:0;width:min(440px,calc(100% - 28px));
 
 let deferredInstallPrompt=null;
 const installAppButton=document.getElementById("installApp");
+const installHelp=document.getElementById("installHelp");
+const installTitle=document.getElementById("installTitle");
+const installInstructions=document.getElementById("installInstructions");
+const isAppleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 window.addEventListener("beforeinstallprompt",event=>{
  event.preventDefault();
  deferredInstallPrompt=event;
- installAppButton.hidden=false;
 });
+function showInstallGuide(title,html){
+ installTitle.textContent=title;
+ installInstructions.innerHTML=html;
+ installHelp.showModal();
+}
 installAppButton.addEventListener("click",async()=>{
+ if(isStandalone){
+  showInstallGuide("فروشگاه نصب شده است","این فروشگاه هم‌اکنون به‌صورت برنامه روی دستگاه شما نصب شده است.");
+  return;
+ }
+ if(isAppleMobile){
+  showInstallGuide("نصب فروشگاه روی آیفون",'<ol style="padding-right:22px"><li>این صفحه را حتماً در مرورگر <b>Safari</b> باز کنید؛ نصب از داخل مرورگرهای دیگر آیفون ممکن است در دسترس نباشد.</li><li>دکمه <b>اشتراک‌گذاری (Share)</b> را بزنید؛ آیکون آن به شکل مربع با فلش رو به بالا است.</li><li>در فهرست بازشده، گزینه <b>Add to Home Screen</b> یا «افزودن به صفحه اصلی» را انتخاب کنید. اگر گزینه را نمی‌بینید، در فهرست پایین‌تر بروید یا گزینه ویرایش اقدامات را بررسی کنید.</li><li>در صفحه بعد، نام فروشگاه را بررسی و <b>Add</b> را انتخاب کنید.</li></ol><p>آیکون فروشگاه پس از تأیید روی صفحه اصلی آیفون قرار می‌گیرد.</p>');
+  return;
+ }
  if(deferredInstallPrompt){
   deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
+  const choice=await deferredInstallPrompt.userChoice;
   deferredInstallPrompt=null;
- }else{
-  alert("برای نصب، منوی سه‌نقطه Chrome را باز کنید و گزینه «Install app» یا «افزودن به صفحه اصلی» را بزنید. اگر این گزینه دیده نمی‌شود، چند لحظه بعد دوباره امتحان کنید.");
+  if(choice&&choice.outcome==="accepted"){
+   installAppButton.textContent="در حال نصب…";
+  }
+  return;
  }
+ showInstallGuide("راهنمای نصب برنامه",'<ol style="padding-right:22px"><li>صفحه فروشگاه را در مرورگر <b>Google Chrome</b> باز کنید.</li><li>منوی سه‌نقطه را باز کنید.</li><li>گزینه <b>Install app</b> یا «افزودن به صفحه اصلی» را انتخاب و تأیید کنید.</li></ol><p>اگر گزینه نصب نمایش داده نمی‌شود، صفحه را در Chrome به‌روز‌رسانی کنید و دوباره بررسی کنید.</p>');
 });
+document.getElementById("installHelpClose").addEventListener("click",()=>installHelp.close());
 window.addEventListener("appinstalled",()=>{
  installAppButton.textContent="برنامه نصب شد";
  installAppButton.disabled=true;
